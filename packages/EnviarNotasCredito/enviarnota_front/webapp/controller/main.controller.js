@@ -12,13 +12,78 @@ sap.ui.define([
     "use strict";
     return Controller.extend("enviarnotafront.controller.main", {
         onInit: function () {
+            this._oUserAccessModel = new sap.ui.model.odata.v4.ODataModel({
+                serviceUrl: "/odata/v4/invitacion/",
+                synchronizationMode: "None",
+                operationMode: "Server",
+                autoExpandSelect: true
+            });
+
             this._oAclaModel = new ODataModel({
                 serviceUrl: "/odata/v4/aclaraciones/",
                 synchronizationMode: "None"
             });
+
             this.getView().setModel(new sap.ui.model.json.JSONModel({ Sociedades: [] }), "sociedades");
-            this._setDefaultDates();
-            this.getCreditNotesReceipt();
+
+            this.getView().setModel(
+                new ODataModel({
+                    serviceUrl: "/odata/v4/pre-invoice/",
+                    synchronizationMode: "None",
+                    operationMode: "Server",
+                    autoExpandSelect: true
+                }),
+                "PreInvoiceService"
+            );
+
+            this._pInitialization = this._initializeApp();
+        },
+
+        _initializeApp: async function () {
+            const oView = this.getView();
+
+            try {
+                oView.setBusy(true);
+
+                // Validar el registro del usuario en IAS
+                await this.validateUserAccess();
+
+                // Validar si hay cambios en facturas preliminares
+                await this._syncXmlPort();
+
+                this._setDefaultDates();
+                await this.getCreditNotesReceipt();
+
+            } catch (error) {
+                console.error("[Initialization] Error:", error);
+            } finally {
+                oView.setBusy(false);
+            }
+        },
+
+        validateUserAccess: async function () {
+            const oOperation = this._oUserAccessModel.bindContext("/ValidateUserAccess(...)");
+            await oOperation.invoke();
+            const oResult = oOperation.getBoundContext().getObject();
+            console.log("[ValidateUserAccess] Respuesta:", oResult);
+            return oResult;
+        },
+
+        _syncXmlPort: async function () {
+            const oModel = this.getView().getModel("PreInvoiceService");
+
+            const oOperation = oModel.bindContext(
+                "/syncXMLPortWithSAP(...)"
+            );
+
+            await oOperation.execute();
+
+            const oContext = oOperation.getBoundContext();
+            const oResult = await oContext.requestObject();
+
+            console.log("[XMLPORT] Resultado de sincronización:", oResult);
+
+            return oResult;
         },
 
         _setDefaultDates: function () {
