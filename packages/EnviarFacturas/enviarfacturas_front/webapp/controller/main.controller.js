@@ -26,6 +26,16 @@ sap.ui.define([
                 synchronizationMode: "None"
             });
 
+            this.getView().setModel(
+                new ODataModel({
+                    serviceUrl: "/odata/v4/pre-invoice/",
+                    synchronizationMode: "None",
+                    operationMode: "Server",
+                    autoExpandSelect: true
+                }),
+                "PreInvoiceService"
+            );
+
             this._pInitialization = this._initializeApp();
         },
 
@@ -37,6 +47,9 @@ sap.ui.define([
 
                 // Validar el registro del usuario en IAS
                 await this.validateUserAccess();
+
+                // Validar si hay cambios en facturas preliminares
+                await this._syncXmlPort();
 
                 this._setDefaultDates();
                 await this.getReadGoodsReceipt();
@@ -52,6 +65,23 @@ sap.ui.define([
             await oOperation.invoke();
             const oResult = oOperation.getBoundContext().getObject();
             console.log("[ValidateUserAccess] Respuesta:", oResult);
+            return oResult;
+        },
+
+        _syncXmlPort: async function () {
+            const oModel = this.getView().getModel("PreInvoiceService");
+
+            const oOperation = oModel.bindContext(
+                "/syncXMLPortWithSAP(...)"
+            );
+
+            await oOperation.execute();
+
+            const oContext = oOperation.getBoundContext();
+            const oResult = await oContext.requestObject();
+
+            console.log("[XMLPORT] Resultado de sincronización:", oResult);
+
             return oResult;
         },
 
