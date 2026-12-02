@@ -13,7 +13,11 @@ sap.ui.define([
 
     return Controller.extend("enviarfacturasfront.controller.main", {
         onInit() {
+            this._initModels();
+            this._pInitialization = this._initializeApp();
+        },
 
+        _initModels() {
             this._oUserAccessModel = new sap.ui.model.odata.v4.ODataModel({
                 serviceUrl: "/odata/v4/invitacion/",
                 synchronizationMode: "None",
@@ -36,7 +40,13 @@ sap.ui.define([
                 "PreInvoiceService"
             );
 
-            this._pInitialization = this._initializeApp();
+            this._oAmountFormat = sap.ui.core.format.NumberFormat.getFloatInstance({
+                groupingEnabled: true,
+                groupingSeparator: ',',
+                decimalSeparator: '.',
+                minFractionDigits: 2,
+                maxFractionDigits: 2
+            });
         },
 
         _initializeApp: async function () {
@@ -717,10 +727,10 @@ sap.ui.define([
                                 cells: [
                                     new Text({ text: datosCFDI.RFC || "—" }),
                                     new Text({ text: datosCFDI.FOLIO || "—" }),
-                                    new Text({ text: `${datosCFDI.SUBTOTAL || "0.00"} ${datosCFDI.CURRENCY}` }),
-                                    new Text({ text: `${datosCFDI.TOTAL_IMPUESTOSRET || "0.00"} ${datosCFDI.CURRENCY}` }),
-                                    new Text({ text: `${datosCFDI.TOTAL_IMPUESTOSTRAS || "0.00"} ${datosCFDI.CURRENCY}` }),
-                                    new Text({ text: `${datosCFDI.TOTAL || "0.00"} ${datosCFDI.CURRENCY}` }),
+                                    new Text({ text: `${this.formatAmount(datosCFDI.SUBTOTAL || 0)} ${datosCFDI.CURRENCY}` }),
+                                    new Text({ text: `${this.formatAmount(datosCFDI.TOTAL_IMPUESTOSRET || 0)} ${datosCFDI.CURRENCY}` }),
+                                    new Text({ text: `${this.formatAmount(datosCFDI.TOTAL_IMPUESTOSTRAS || 0)} ${datosCFDI.CURRENCY}` }),
+                                    new Text({ text: `${this.formatAmount(datosCFDI.TOTAL || 0)} ${datosCFDI.CURRENCY}` }),
                                     new sap.m.HBox({
                                         justifyContent: "Center",
                                         items: [
@@ -1004,6 +1014,7 @@ sap.ui.define([
                         GoodsReceiptAmount: oData.GoodsReceiptAmount ?? 0,
                         PurchaseOrderAmount: oData.EffectiveAmount ?? 0,
                         PurchaseOrderUnitPrice: oData.PurchaseOrderUnitPrice ?? 0,
+                        DocumentCurrency: oData.DocumentCurrency ?? "",
                         // === INICIO gastos indirectos
                         QuantityInEntryUnit: oData.QuantityInEntryUnit ?? 0,
                         IsDeliveryCost: oData.IsDeliveryCost,
@@ -1870,6 +1881,13 @@ sap.ui.define([
                 });
                 oDialog.open();
             });
+        },
+        formatAmount: function (value) {
+            if (value === null || value === undefined || value === "") {
+                return "";
+            }
+
+            return this._oAmountFormat.format(Number(value));
         }
     });
 });

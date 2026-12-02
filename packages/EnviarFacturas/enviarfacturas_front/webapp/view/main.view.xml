@@ -139,16 +139,16 @@
                                 </Column>
                                 <Column>
                                     <Text text="Referencia" />
-                                </Column>                                
+                                </Column>
                                 <Column>
                                     <Text text="Fecha Documento" />
                                 </Column>
-                                <Column>
+                                <Column visible="false">
                                     <Text text="Importe Pedido" />
                                 </Column>
-                                <Column>
-                                   <Text text="Importe EM" />
-                                 </Column>
+                                <Column hAlign="End">
+                                    <Text text="Importe EM" />
+                                </Column>
                             </columns>
 
                             <items>
@@ -181,18 +181,26 @@
                                         <!-- Referencia -->
                                         <Text
                                             text="{documents>ReferenceDocument}"
-                                        />                                        
+                                        />
                                         <!-- Fecha -->
                                         <Text
                                             text="{path: 'documents>DocumentDate', type:'sap.ui.model.type.Date', formatOptions:{style:'medium'}}"
                                         />
                                         <!-- Importe -->
                                         <ObjectNumber
-                                            number="{documents>EffectiveAmount}"
+                                            visible="false"
+                                            number="{
+                                                path: 'documents>EffectiveAmount',
+                                                formatter: '.formatAmount'
+                                            }"
                                             unit="{documents>DocumentCurrency}"
+                                            textAlign="End"
                                         />
                                         <ObjectNumber
-                                            number="{documents>GoodsReceiptAmount}"
+                                            number="{
+                                                    path: 'documents>GoodsReceiptAmount',
+                                                    formatter: '.formatAmount'
+                                                }"
                                             unit="{documents>DocumentCurrency}"
                                         />
                                     </cells>
