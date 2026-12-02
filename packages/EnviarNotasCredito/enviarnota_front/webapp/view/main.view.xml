@@ -122,7 +122,7 @@
                         <Column>
                             <Text text="{i18n>nota.fechaEntrega}" />
                         </Column>
-                        <Column>
+                        <Column hAlign="End">
                             <Text text="{i18n>nota.importe}" />
                         </Column>
                     </columns>
@@ -144,7 +144,10 @@
                                     text="{path: 'documents>DocumentDate', type:'sap.ui.model.type.Date', formatOptions:{style:'medium'}}"
                                 />
                                 <ObjectNumber
-                                    number="{documents>EffectiveAmount}"
+                                    number="{
+                                        path: 'documents>EffectiveAmount',
+                                        formatter: '.formatAmount'
+                                    }"
                                     unit="{documents>DocumentCurrency}"
                                 />
                             </cells>
