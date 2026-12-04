@@ -145,7 +145,7 @@
                                 />
                                 <ObjectNumber
                                     number="{
-                                        path: 'documents>EffectiveAmount',
+                                        path: 'documents>GoodsReceiptAmount',
                                         formatter: '.formatAmount'
                                     }"
                                     unit="{documents>DocumentCurrency}"
