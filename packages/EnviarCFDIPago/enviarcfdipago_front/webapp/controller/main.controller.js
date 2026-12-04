@@ -27,6 +27,15 @@ sap.ui.define([
                 serviceUrl: "/odata/v4/aclaraciones/",
                 synchronizationMode: "None"
             });
+
+            this._oAmountFormat = sap.ui.core.format.NumberFormat.getFloatInstance({
+                groupingEnabled: true,
+                groupingSeparator: ',',
+                decimalSeparator: '.',
+                minFractionDigits: 2,
+                maxFractionDigits: 2
+            });
+
             this._setDefaultDates();
             this.getPaymentComplements();
         },
@@ -496,10 +505,10 @@ sap.ui.define([
                                 cells: [
                                     new sap.m.Text({ text: datosCFDI.RFC || "—" }),
                                     new sap.m.Text({ text: datosCFDI.FOLIO || "—" }),
-                                    new sap.m.Text({ text: `${datosCFDI.SUBTOTAL || "0.00"} ${datosCFDI.CURRENCY}` }),
-                                    new sap.m.Text({ text: `${datosCFDI.TOTAL_IMPUESTOSRET || "0.00"} ${datosCFDI.CURRENCY}` }),
-                                    new sap.m.Text({ text: `${datosCFDI.TOTAL_IMPUESTOSTRAS || "0.00"} ${datosCFDI.CURRENCY}` }),
-                                    new sap.m.Text({ text: `${datosCFDI.TOTAL || "0.00"} ${datosCFDI.CURRENCY}` }),
+                                    new sap.m.Text({ text: `${this.formatAmount(datosCFDI.SUBTOTAL || 0)} ${datosCFDI.CURRENCY}` }),
+                                    new sap.m.Text({ text: `${this.formatAmount(datosCFDI.TOTAL_IMPUESTOSRET || 0)} ${datosCFDI.CURRENCY}` }),
+                                    new sap.m.Text({ text: `${this.formatAmount(datosCFDI.TOTAL_IMPUESTOSTRAS || 0)} ${datosCFDI.CURRENCY}` }),
+                                    new sap.m.Text({ text: `${this.formatAmount(datosCFDI.TOTAL || 0)} ${datosCFDI.CURRENCY}` }),
                                     new sap.m.HBox({
                                         justifyContent: "Center",
                                         items: [
@@ -915,13 +924,15 @@ sap.ui.define([
             });
 
 
-            aInvoices.forEach(function (oInvoice) {
-
+            aInvoices.forEach((oInvoice) => {
+                /*
                 const sAmount =
                     oNumberFormat.format(
                         Number(oInvoice.InvoiceGrossAmount || 0),
                         oInvoice.DocumentCurrency || "MXN"
                     );
+                */
+                const sAmount = this.formatAmount(oInvoice.InvoiceGrossAmount || 0);
 
                 oTable.addItem(
 
@@ -1379,6 +1390,14 @@ sap.ui.define([
             } finally {
                 sap.ui.core.BusyIndicator.hide();
             }
+        },
+
+        formatAmount: function (value) {
+            if (value === null || value === undefined || value === "") {
+                return "";
+            }
+
+            return this._oAmountFormat.format(Number(value));
         }
 
     });

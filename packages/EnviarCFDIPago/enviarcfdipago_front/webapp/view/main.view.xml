@@ -310,7 +310,10 @@
                                 textDirection="Inherit"
                             />
                             <ObjectNumber
-                                number="{parts: [{path: 'PCModel>Ammount'}, {path: 'PCModel>Currency'}], type:'sap.ui.model.type.Currency', formatOptions: {showMeasure:false}}"
+                                number="{
+                                    path: 'PCModel>Ammount',
+                                    formatter: '.formatAmount'
+                                }"
                                 unit="{PCModel>Currency}"
                                 emphasized="false"
                                 state="None"
