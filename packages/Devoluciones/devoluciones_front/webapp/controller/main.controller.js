@@ -1,18 +1,27 @@
 sap.ui.define([
     "sap/ui/core/mvc/Controller",
-     "sap/ui/core/Fragment"
-], (Controller,Fragment) => {
+    "sap/ui/core/Fragment"
+], (Controller, Fragment) => {
     "use strict";
 
-     var oODataJSONModel = new sap.ui.model.json.JSONModel();
-     //var appId;
+    var oODataJSONModel = new sap.ui.model.json.JSONModel();
+    //var appId;
 
     return Controller.extend("devolucionesfront.controller.main", {
         onInit() {
             this.getView().addEventDelegate({
                 onBeforeShow: function (oEvent) {
                     this.initDatePickers();
-                   // appId = this.getAppId();
+
+                    this._oAmountFormat = sap.ui.core.format.NumberFormat.getFloatInstance({
+                        groupingEnabled: true,
+                        groupingSeparator: ',',
+                        decimalSeparator: '.',
+                        minFractionDigits: 2,
+                        maxFractionDigits: 2
+                    });
+
+                    // appId = this.getAppId();
                     this.getOrders();
                 }
             }, this);
@@ -62,7 +71,7 @@ sap.ui.define([
             }
 
             //var Supplier = 1000071;
-            fetch(sUrl,{
+            fetch(sUrl, {
                 method: "GET",
                 headers: {
                     "Accept": "application/json"
@@ -108,7 +117,7 @@ sap.ui.define([
                 length: 0,
                 table: []
             };
-            fetch("/odata/v4/ord-compra/ReadDocFlow?$filter=PurchaseOrder eq '" + PurchaseOrder + "' and IsReturnsItem eq true" , {
+            fetch("/odata/v4/ord-compra/ReadDocFlow?$filter=PurchaseOrder eq '" + PurchaseOrder + "' and IsReturnsItem eq true", {
                 method: "GET",
                 headers: {
                     "Accept": "application/json"
@@ -151,7 +160,7 @@ sap.ui.define([
                 })
                 .catch(error => console.error("Error:", error));
         },
-             matDocuments: async function (evt) {
+        matDocuments: async function (evt) {
             const vItem = evt.getSource().getBindingContext("iDeliver").getObject();
             if (!vItem) return;
 
@@ -179,7 +188,7 @@ sap.ui.define([
 
             if (listDocuments.items.length === 0) {
                 sap.m.MessageToast.show(this.getOwnerComponent().getModel('i18n')
-                                .getProperty("matdoc.noData"));
+                    .getProperty("matdoc.noData"));
                 return;
             }
 
@@ -197,28 +206,7 @@ sap.ui.define([
             this.getOrders();
         },
 
-
-
-
-
-
-
-
-
-
-
-
-
         /////// GENERICOS
-       /* getAppId: function () {
-            var appName = "";
-            var host = window.location.host;
-            var isCF = host.includes("cfapps") || host.includes("ondemand");
-            if (isCF) {
-                appName = "/" + this.getOwnerComponent().getManifestEntry("sap.app").id;
-            }
-            return appName;
-        },*/
         providersSearch: function (evt) {
             var filterCustomer = [];
             var query = evt.getParameter("query");
@@ -249,7 +237,7 @@ sap.ui.define([
             //calendarStart.setDateValue(fechaIni);
             calendarEnd.setDateValue(date);
         },
-  
+
         formatDate: function (v) {
             if (v) {
                 jQuery.sap.require("sap.ui.core.format.DateFormat");
@@ -261,6 +249,13 @@ sap.ui.define([
             } else {
                 return null;
             }
+        },
+        formatAmount: function (value) {
+            if (value === null || value === undefined || value === "") {
+                return "";
+            }
+
+            return this._oAmountFormat.format(Number(value));
         }
     });
 });
