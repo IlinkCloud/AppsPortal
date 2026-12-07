@@ -26,6 +26,15 @@ sap.ui.define([
                 serviceUrl: "/odata/v4/aclaraciones/",
                 synchronizationMode: "None"
             });
+
+            this._oAmountFormat = sap.ui.core.format.NumberFormat.getFloatInstance({
+                groupingEnabled: true,
+                groupingSeparator: ',',
+                decimalSeparator: '.',
+                minFractionDigits: 2,
+                maxFractionDigits: 2
+            });
+
             this._pdfViewer = new PDFViewer();
             this.getView().addDependent(this._pdfViewer);
 
@@ -613,6 +622,14 @@ sap.ui.define([
         ////////////////////// CERRAR DIALOG
         onCloseDialogUpload: function () {
             if (this._uploadDialog2) this._uploadDialog2.close();
+        },
+
+        formatAmount: function (value) {
+            if (value === null || value === undefined || value === "") {
+                return "";
+            }
+
+            return this._oAmountFormat.format(Number(value));
         }
 
     });
