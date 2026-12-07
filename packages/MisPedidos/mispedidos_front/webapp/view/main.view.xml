@@ -38,14 +38,14 @@
 												</Toolbar>
 											</headerToolbar>
 											<items>
-												<ObjectListItem title="{orders>PurchaseOrder}" number="{
-														parts: [
-															{path: 'orders>TotalNetAmount'},
-															{path: 'orders>DocumentCurrency'}
-														],
-													type: 'sap.ui.model.type.Currency',
-													formatOptions: { showMeasure: false }
-													}" numberUnit="{orders>DocumentCurrency}" type="Active" press="orderDetails">
+												<ObjectListItem title="{orders>PurchaseOrder}" 
+													number="{
+														path: 'orders>TotalNetAmount',
+														formatter: '.formatAmount'
+													}"
+													numberUnit="{orders>DocumentCurrency}" 
+													type="Active" 
+													press="orderDetails">
 													<attributes>
 														<ObjectAttribute text="{path: 'orders>PurchaseOrderDate', formatter: '.formatDate'}"/>														
 													</attributes>
@@ -74,7 +74,16 @@
 						<DatePicker id="endDatePicker" width="auto" change="onChangeDate"/>
 					</OverflowToolbar>
 				</customHeader>
-				<ObjectListItem title="{oDetails>/PurchaseOrder}" icon="sap-icon://monitor-payments" number="{parts: [{path: 'oDetails>/TotalNetAmount'}, {path: 'oDetails>/DocumentCurrency'}], type:'sap.ui.model.type.Currency', formatOptions: {showMeasure:false}}" numberUnit="{oDetails>/DocumentCurrency}" numberState="None" selected="false">
+				<ObjectListItem 
+					title="{oDetails>/PurchaseOrder}" 
+					icon="sap-icon://monitor-payments" 
+					number="{
+						path: 'oDetails>/TotalNetAmount',
+						formatter: '.formatAmount'
+					}"
+					numberUnit="{oDetails>/DocumentCurrency}" 
+					numberState="None" 
+					selected="false">
 					<attributes>
 						<ObjectAttribute title="{i18n>order.supplier}" text="{oDetails>/Supplier}" active="false"/>
 						<ObjectAttribute title="{i18n>order.supplierName}" text="{oDetails>/SupplierName}" active="false"/>
@@ -132,8 +141,24 @@
 											<cells>
 												<Text text="{iActive>PurchaseOrderItem}"/>
 												<ObjectIdentifier title="{iActive>PurchaseOrderItemText}" text="{iActive>Material}" titleActive="false" visible="true"/>
-												<ObjectNumber xmlns="sap.m" number="{parts: [{path: 'iActive>OrderQuantity'}, {path: 'iActive>PurchaseOrderQuantityUnit'}], type:'sap.ui.model.type.Currency', formatOptions: {showMeasure:false}}" unit="{iActive>PurchaseOrderQuantityUnit}" emphasized="false" state="None"/>
-												<ObjectNumber xmlns="sap.m" number="{parts: [{path: 'iActive>NetPriceAmount'}, {path: 'oDetails>/DocumentCurrency'}], type:'sap.ui.model.type.Currency', formatOptions: {showMeasure:false}}" unit="{oDetails>/DocumentCurrency}" emphasized="false" state="None"/>
+												<ObjectNumber
+													number="{
+														path: 'iActive>OrderQuantity',
+														formatter: '.formatAmount'
+													}"
+													unit="{iActive>PurchaseOrderQuantityUnit}" 
+													emphasized="false" 
+													state="None"
+												/>
+												<ObjectNumber
+													number="{
+														path: 'iActive>NetPriceAmount',
+														formatter: '.formatAmount'
+													}"
+													unit="{oDetails>/DocumentCurrency}" 
+													emphasized="false" 
+													state="None"
+												/>
 												<Text text="{path: 'iActive>DeliveryDate', formatter: '.formatDate'}"/>
 											</cells>
 										</ColumnListItem>
@@ -195,8 +220,24 @@
 											<cells>
 												<Text text="{iDeliver>PurchaseOrderItem}"/>
 												<ObjectIdentifier title="{iDeliver>DocumentItemText}" text="{iDeliver>Material}" titleActive="false" visible="true"/>
-												<ObjectNumber number="{parts: [{path: 'iDeliver>QuantityInEntryUnit'}, {path: 'iDeliver>EntryUnit'}], type:'sap.ui.model.type.Currency', formatOptions: {showMeasure:false}}" unit="{iDeliver>EntryUnit}" emphasized="false" state="None"/>
-												<ObjectNumber number="{parts: [{path: 'iDeliver>NetPriceAmount'}, {path: 'iDeliver>DocumentCurrency'}], type:'sap.ui.model.type.Currency', formatOptions: {showMeasure:false}}" unit="{iDeliver>DocumentCurrency}" emphasized="false" state="None"/>
+												<ObjectNumber 
+													number="{
+														path: 'iDeliver>QuantityInEntryUnit',
+														formatter: '.formatAmount'
+													}"
+													unit="{iDeliver>EntryUnit}" 
+													emphasized="false" 
+													state="None"
+												/>
+												<ObjectNumber 
+													number="{
+														path: 'iDeliver>NetPriceAmount',
+														formatter: '.formatAmount'
+													}"
+													unit="{iDeliver>DocumentCurrency}" 
+													emphasized="false" 
+													state="None"
+												/>
 												<Text text="{path: 'iDeliver>CreationDate', formatter: '.formatDate'}"/>
 												<ObjectAttribute binding="{iDeliver>PurchaseOrderItem}" text="{i18n>order.documents}" active="true" press="matDocuments"/>
 											</cells>
@@ -253,8 +294,24 @@
 											<cells>
 												<Text text="{iInvoiced>PurchaseOrderItem}"/>
 												<ObjectIdentifier title="{iInvoiced>InvoiceItemText}" text="{iInvoiced>Material}" titleActive="false" visible="true"/>
-												<ObjectNumber xmlns="sap.m" number="{parts: [{path: 'iInvoiced>QuantityInPurchaseOrderUnit'}, {path: 'iInvoiced>PurchaseOrderQuantityUnit'}], type:'sap.ui.model.type.Currency', formatOptions: {showMeasure:false}}" unit="{iInvoiced>PurchaseOrderQuantityUnit}" emphasized="false" state="None"/>
-												<ObjectNumber xmlns="sap.m" number="{parts: [{path: 'iInvoiced>SupplierInvoiceItemAmount'}, {path: 'iInvoiced>DocumentCurrency'}], type:'sap.ui.model.type.Currency', formatOptions: {showMeasure:false}}" unit="{iInvoiced>DocumentCurrency}" emphasized="false" state="None"/>
+												<ObjectNumber
+													number="{
+														path: 'iInvoiced>QuantityInPurchaseOrderUnit',
+														formatter: '.formatAmount'
+													}"
+													unit="{iInvoiced>PurchaseOrderQuantityUnit}" 
+													emphasized="false" 
+													state="None"
+												/>
+												<ObjectNumber
+													number="{
+														path: 'iInvoiced>SupplierInvoiceItemAmount',
+														formatter: '.formatAmount'
+													}"
+													unit="{iInvoiced>DocumentCurrency}" 
+													emphasized="false" 
+													state="None"
+												/>
 												<Text text="{path: 'iInvoiced>CreationDate', formatter: '.formatDate'}"/>
 											</cells>
 										</ColumnListItem>

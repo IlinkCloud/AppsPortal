@@ -16,6 +16,14 @@ sap.ui.define([
                 autoExpandSelect: true
             });
 
+            this._oAmountFormat = sap.ui.core.format.NumberFormat.getFloatInstance({
+                groupingEnabled: true,
+                groupingSeparator: ',',
+                decimalSeparator: '.',
+                minFractionDigits: 2,
+                maxFractionDigits: 2
+            });
+
             this._pInitialization = this._initializeApp();
             /*
             this.getView().addEventDelegate({
@@ -350,6 +358,13 @@ sap.ui.define([
 
             //calendarStart.setDateValue(fechaIni);
             calendarEnd.setDateValue(date);
+        },
+        formatAmount: function (value) {
+            if (value === null || value === undefined || value === "") {
+                return "";
+            }
+
+            return this._oAmountFormat.format(Number(value));
         }
     });
 });
