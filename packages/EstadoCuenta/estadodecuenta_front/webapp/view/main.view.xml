@@ -151,7 +151,18 @@ formatter: '.formatNumeroSAP'
 								<Text id="_IDGenText18" text="{path: 'facturas>ClearingCreationDate', formatter: '.formatDateSimple'}"/>
 								<Text id="_IDGenText19" text="{facturas>ClearingAccountingDocument}"/>
 								<Text id="_IDGenText20" text="{path: 'facturas>ClearingDate', formatter: '.formatDateSimple'}"/>
-								<ObjectNumber id="_IDGenObjectNumber" number="{= ${facturas>AmountInTransactionCurrency} || ${facturas>SupplierInvoiceItemAmount} || 0 }" unit="{facturas>TransactionCurrency}" emphasized="true"/>
+								<ObjectNumber 
+									id="_IDGenObjectNumber" 
+									number="{
+										parts: [
+											{ path: 'facturas>AmountInTransactionCurrency' },
+											{ path: 'facturas>SupplierInvoiceItemAmount' }
+										],
+										formatter: '.formatInvoiceAmount'
+									}"
+									unit="{facturas>TransactionCurrency}" 
+									emphasized="true"
+								/>
 							</cells>
 						</ColumnListItem>
 					</items>

@@ -31,6 +31,13 @@ sap.ui.define([
         moneda: "MXN"
       });
       this.getView().setModel(this.oTotalesModel, "totales");
+      this._oAmountFormat = sap.ui.core.format.NumberFormat.getFloatInstance({
+        groupingEnabled: true,
+        groupingSeparator: ',',
+        decimalSeparator: '.',
+        minFractionDigits: 2,
+        maxFractionDigits: 2
+      });
       this.getView().addEventDelegate({
         onBeforeShow: () => {
           const hoy = new Date();
@@ -524,6 +531,16 @@ sap.ui.define([
       if (isNaN(date.getTime())) return "";
       const oDateFormat = DateFormat.getDateInstance({ pattern: "d MMM yyyy" });
       return oDateFormat.format(date);
+    },
+    formatAmount: function (value) {
+      if (value === null || value === undefined || value === "") {
+        return "";
+      }
+
+      return this._oAmountFormat.format(Number(value));
+    },
+    formatInvoiceAmount: function (amount1, amount2) {
+      return this.formatAmount(amount1 || amount2 || 0);
     },
 
   });
