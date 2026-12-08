@@ -73,7 +73,10 @@
                                 xmlns:core="sap.ui.core"
                                 xmlns:layout="sap.ui.commons.layout"
                                 xmlns="sap.m"
-                                number="{parts: [{path: 'Payments>SupplierInvoiceItemAmount'}, {path: 'Payments>DocumentCurrency'}], type:'sap.ui.model.type.Currency', formatOptions: {showMeasure:false}}"
+                                number="{
+                                    path: 'Payments>SupplierInvoiceItemAmount',
+                                    formatter: '.formatAmount'
+                                }"
                                 unit="{Payments>DocumentCurrency}"
                                 emphasized="false"
                                 state="None"
