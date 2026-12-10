@@ -52,7 +52,7 @@
                                 id="text5_copy3"
                             />
                             <Text
-                                text="{Payments>ReferenceDocument}"
+                                text="{Payments>SupplierInvoiceIDByInvcgParty}"
                                 id="text5"
                             />
                             <Text
@@ -218,7 +218,7 @@
                                     />
                                     <core:Item
                                         text="{i18n>plan.referencia}"
-                                        key="ReferenceDocument"
+                                        key="SupplierInvoiceIDByInvcgParty"
                                         id="item2"
                                     />
                                     <core:Item

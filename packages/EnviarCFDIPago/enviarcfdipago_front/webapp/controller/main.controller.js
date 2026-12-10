@@ -871,7 +871,7 @@ sap.ui.define([
                     .getDateInstance({
                         pattern: "dd/MM/yyyy"
                     })
-                    .format(oDate);
+                    .format(oDate, true);
             };
 
 
@@ -887,6 +887,13 @@ sap.ui.define([
                         width: "8rem",
                         header: new sap.m.Label({
                             text: "Num. Factura"
+                        })
+                    }),
+
+                    new sap.m.Column({
+                        width: "8rem",
+                        header: new sap.m.Label({
+                            text: "Proveedor"
                         })
                     }),
 
@@ -948,6 +955,13 @@ sap.ui.define([
 
                             new sap.m.Text({
                                 text:
+                                    oInvoice.InvoicingParty ||
+                                    oInvoice.Supplier ||
+                                    ""
+                            }),
+
+                            new sap.m.Text({
+                                text:
                                     oInvoice.UUID ||
                                     "",
                                 wrapping: false
@@ -988,7 +1002,7 @@ sap.ui.define([
 
                 title: "Facturas Relacionadas",
 
-                contentWidth: "900px",
+                contentWidth: "1100px",
 
                 horizontalScrolling: true,
 
