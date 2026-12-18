@@ -108,7 +108,7 @@
                     <Column>
                         <Text text="{i18n>facturas.fechaDocumento}" />
                     </Column>
-                    <Column>
+                    <Column visible="false">
                         <Text text="{i18n>facturas.importePedido}" />
                     </Column>
                     <Column>
@@ -122,43 +122,36 @@
                         type="{= ${documents>isBlockedForSelection} ? 'Inactive' : 'Active' }"
                     >
                         <cells>
-                            <Text text="{documents>DeliveryNumber}" />
+                            <Text text="{documents>MaterialDocument}" />
                             <Text text="{documents>PurchaseOrder}" />
                             <Text text="{documents>PurchaseOrderItem}" />
-                            <Text text="{documents>MaterialItem}" />
+                            <Text text="{documents>MaterialDocumentItem}" />
                             <Text text="{documents>SupplierName}" />
-                            <Text text="{documents>Customer}" />
-                            <Text text="{documents>Reference}" />
+                            <Text text="{documents>Client}" />
+                            <Text text="{documents>ReferenceDocument}" />
                             <Text text="{documents>ConditionType}" />
                             <Text
                                 text="{path: 'documents>DocumentDate', type:'sap.ui.model.type.Date', formatOptions:{style:'medium'}}"
                             />
                             <ObjectNumber
-                                number="{documents>PurchaseOrderAmount}"
+                                visible="false"
+                                number="{
+                                    path: 'documents>PurchaseOrderAmount',
+                                    formatter: '.formatAmount'
+                                }"
                                 unit="{documents>DocumentCurrency}"
                             />
                             <ObjectNumber
-                                number="{documents>GoodsReceiptAmount}"
+                                number="{
+                                    path: 'documents>GoodsReceiptAmount',
+                                    formatter: '.formatAmount'
+                                }"
                                 unit="{documents>DocumentCurrency}"
                             />
                         </cells>
                     </ColumnListItem>
                 </items>
             </Table>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
             <Dialog
                 id="dlgAclaracion"
@@ -226,9 +219,6 @@
                     />
                 </endButton>
             </Dialog>
-
-
-
         </content>
     </Page>
 </mvc:View>

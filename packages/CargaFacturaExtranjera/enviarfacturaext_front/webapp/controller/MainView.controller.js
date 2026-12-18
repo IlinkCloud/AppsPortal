@@ -24,7 +24,6 @@ sap.ui.define([
                 operationMode: "Server"
             });
 
-
             const oGoodsReceiptsModel = new ODataModel({
                 serviceUrl: "/odata/v4/goods-receipts/",
                 synchronizationMode: "None",
@@ -42,6 +41,7 @@ sap.ui.define([
                 Total: "",
                 InvoiceDate: "",
                 PaymentMethod: "",
+                PaymentForm: "",
                 Currency: ""
             });
 
@@ -49,6 +49,28 @@ sap.ui.define([
                 oInvoiceExternalModel,
                 "invoiceExternal"
             );
+
+            const oDocumentAIModel = new ODataModel({
+                serviceUrl: "/document-ai/",
+                synchronizationMode: "None"
+            });
+
+            this.getView().setModel(oDocumentAIModel, "documentAI");
+
+            const oForeignInvoiceModel = new ODataModel({
+                serviceUrl: "/odata/v4/foreign-invoice/",
+                synchronizationMode: "None"
+            });
+
+            this.getView().setModel(oForeignInvoiceModel, "foreignInvoice");
+
+            this._oAmountFormat = sap.ui.core.format.NumberFormat.getFloatInstance({
+                groupingEnabled: true,
+                groupingSeparator: ',',
+                decimalSeparator: '.',
+                minFractionDigits: 2,
+                maxFractionDigits: 2
+            });
         },
 
         _setDefaultDates() {
@@ -82,13 +104,13 @@ sap.ui.define([
             }
 
             const aFilters = [
-                "DeliveryNumber",
+                "MaterialDocument",
                 "PurchaseOrder",
                 "PurchaseOrderItem",
-                "MaterialItem",
+                "MaterialDocumentItem",
                 "SupplierName",
-                "Customer",
-                "Reference",
+                "Client",
+                "ReferenceDocument",
                 "ConditionType"
             ].map(sProperty =>
                 new Filter(
@@ -172,7 +194,6 @@ sap.ui.define([
                 oJSONModel.setSizeLimit(9999);
 
                 this.getView().setModel(oJSONModel, "documents");
-                this._addDummyGoodsReceipts();
 
                 console.log("FACTURAS:", aFacturas);
 
@@ -209,6 +230,8 @@ sap.ui.define([
             );
 
             this.byId("btnProcessInvoice").setEnabled(!!oFile);
+
+            this._validateExternalInvoice();
         },
 
         onProcessInvoice: async function () {
@@ -219,27 +242,53 @@ sap.ui.define([
             }
 
             const oInvoiceModel = this.getView().getModel("invoiceExternal");
+            const oDocumentAIModel = this.getView().getModel("documentAI");
 
             try {
                 this._oExternalInvoiceDialog.setBusy(true);
-                console.log("Enviando factura al back");
-                console.log("Archivo:", this._oInvoicePdfFile.name);
 
-                // Simulación de respuesta del backend
-                await new Promise(resolve => setTimeout(resolve, 1500));
+                // Convertir PDF a Base64
+                const sPdfBase64 = await this._convertFileToBase64(
+                    this._oInvoicePdfFile
+                );
 
-                const oResponse = {
-                    InvoiceNumber: "FAC-2026-00125",
-                    Subtotal: 12500.00,
-                    Total: 14500.00,
-                    InvoiceDate: "2026-11-05",
-                    PaymentMethod: "transferencia",
-                    Currency: "MXN"
-                };
+                // Crear binding de la operación
+                const oOperation = oDocumentAIModel.bindContext(
+                    "/ExtraerDatosFactura(...)"
+                );
+                // Establecer parámetros
+                oOperation.setParameter("pdfBase64", sPdfBase64);
+                oOperation.setParameter("fileName", this._oInvoicePdfFile.name);
 
-                oInvoiceModel.setData(oResponse);
+                // Ejecutar operación OData
+                await oOperation.invoke();
+
+                // Obtener respuesta
+                const oResult = await oOperation.requestObject();
+
+                console.log("Respuesta Document AI:", oResult);
+
+                if (oResult.status !== "DONE") {
+                    throw new Error(
+                        oResult.mensaje || "No fue posible procesar la factura."
+                    );
+                }
+
+                // Mapear respuesta al modelo del formulario
+                oInvoiceModel.setData({
+                    InvoiceNumber: oResult.NumeroFactura ?? "",
+                    Subtotal: oResult.Subtotal ?? "",
+                    Total: oResult.Total ?? "",
+                    InvoiceDate: oResult.FechaFactura ?? "",
+                    PaymentMethod: oResult.MetodoPago ?? "",
+                    PaymentForm: oResult.PaymentForm ?? "99",
+                    Currency: oResult.Moneda ?? ""
+                });
 
                 MessageToast.show("Factura procesada correctamente.");
+
+                // Liberar binding
+                oOperation.destroy();
 
             } catch (oError) {
                 console.error("Error al procesar la factura:", oError);
@@ -263,6 +312,7 @@ sap.ui.define([
                 Total: "",
                 InvoiceDate: "",
                 PaymentMethod: "",
+                PaymentForm: "",
                 Currency: ""
             });
 
@@ -278,106 +328,265 @@ sap.ui.define([
             // Deshabilitar procesamiento
             this.byId("btnProcessInvoice").setEnabled(false);
         },
+        _convertFileToBase64: function (oFile) {
+            return new Promise((resolve, reject) => {
+                const oReader = new FileReader();
 
+                oReader.onload = function (oEvent) {
+                    const sBase64 = oEvent.target.result.split(",")[1];
+                    resolve(sBase64);
+                };
 
+                oReader.onerror = function () {
+                    reject(new Error("No fue posible leer el archivo PDF."));
+                };
 
+                oReader.readAsDataURL(oFile);
+            });
+        },
 
+        formatAmount: function (value) {
+            if (value === null || value === undefined || value === "") {
+                return "";
+            }
 
+            return this._oAmountFormat.format(Number(value));
+        },
 
+        onExternalInvoiceFieldChange: function () {
+            this._validateExternalInvoice();
+        },
 
+        _validateExternalInvoice: function () {
+            const oModel = this.getView().getModel("invoiceExternal");
+            const oData = oModel.getData();
 
+            const oUploader = this.byId("invoicePdfUploader");
+            const oFile = oUploader.getFocusDomRef()?.files?.[0];
 
+            const bHasPdf = !!oFile &&
+                oFile.type === "application/pdf";
 
+            const bValid =
+                !!oData.InvoiceNumber?.trim() &&
+                oData.Subtotal !== null &&
+                oData.Subtotal !== undefined &&
+                oData.Subtotal !== "" &&
+                Number.isFinite(Number(oData.Subtotal)) &&
+                Number(oData.Subtotal) > 0 &&
+                oData.Total !== null &&
+                oData.Total !== undefined &&
+                oData.Total !== "" &&
+                Number.isFinite(Number(oData.Total)) &&
+                Number(oData.Total) > 0 &&
+                !!oData.InvoiceDate &&
+                !!oData.PaymentForm &&
+                !!oData.Currency &&
+                bHasPdf;
 
+            this.byId("btnUploadExternalInvoice").setEnabled(bValid);
 
+            return bValid;
+        },
+        onUploadExternalInvoice: async function () {
 
-        _addDummyGoodsReceipts() {
-            const oModel = this.getView().getModel("documents");
-
-            if (!oModel) {
-                console.warn("No existe el modelo documents");
+            if (!this._validateExternalInvoice()) {
+                sap.m.MessageToast.show(
+                    "Completa todos los campos y selecciona un PDF válido."
+                );
                 return;
             }
 
-            const aDummyData = [
-                {
-                    DeliveryNumber: "1800000125",
-                    PurchaseOrder: "4500001234",
-                    PurchaseOrderItem: "00010",
-                    MaterialItem: "000001",
-                    SupplierName: "Distribuidora Industrial del Centro",
-                    Customer: "1000001",
-                    Reference: "FAC-2026-00125",
-                    ConditionType: "PB00",
-                    DocumentDate: new Date(2026, 9, 15),
-                    PurchaseOrderAmount: 12500.00,
-                    GoodsReceiptAmount: 12500.00,
-                    DocumentCurrency: "MXN"
-                },
-                {
-                    DeliveryNumber: "1800000126",
-                    PurchaseOrder: "4500001235",
-                    PurchaseOrderItem: "00020",
-                    MaterialItem: "000002",
-                    SupplierName: "Comercializadora del Norte",
-                    Customer: "1000002",
-                    Reference: "FAC-2026-00126",
-                    ConditionType: "PB00",
-                    DocumentDate: new Date(2026, 9, 18),
-                    PurchaseOrderAmount: 8750.50,
-                    GoodsReceiptAmount: 8750.50,
-                    DocumentCurrency: "MXN"
-                },
-                {
-                    DeliveryNumber: "1800000127",
-                    PurchaseOrder: "4500001236",
-                    PurchaseOrderItem: "00010",
-                    MaterialItem: "000003",
-                    SupplierName: "Suministros y Servicios Mexicanos",
-                    Customer: "1000003",
-                    Reference: "REF-2026-0089",
-                    ConditionType: "ZPR0",
-                    DocumentDate: new Date(2026, 9, 20),
-                    PurchaseOrderAmount: 25000.00,
-                    GoodsReceiptAmount: 18500.00,
-                    DocumentCurrency: "MXN"
-                },
-                {
-                    DeliveryNumber: "1800000128",
-                    PurchaseOrder: "4500001237",
-                    PurchaseOrderItem: "00030",
-                    MaterialItem: "000004",
-                    SupplierName: "Tecnología y Componentes SA",
-                    Customer: "1000004",
-                    Reference: "FAC-2026-00128",
-                    ConditionType: "PB00",
-                    DocumentDate: new Date(2026, 10, 3),
-                    PurchaseOrderAmount: 43200.00,
-                    GoodsReceiptAmount: 43200.00,
-                    DocumentCurrency: "MXN"
-                },
-                {
-                    DeliveryNumber: "1800000129",
-                    PurchaseOrder: "4500001238",
-                    PurchaseOrderItem: "00010",
-                    MaterialItem: "000005",
-                    SupplierName: "Distribuidora Industrial del Centro",
-                    Customer: "1000001",
-                    Reference: "REF-2026-0095",
-                    ConditionType: "ZPR0",
-                    DocumentDate: new Date(2026, 10, 5),
-                    PurchaseOrderAmount: 15600.00,
-                    GoodsReceiptAmount: 9800.00,
-                    DocumentCurrency: "MXN"
+            // Verificar que exista el PDF seleccionado
+            if (!this._oInvoicePdfFile) {
+                sap.m.MessageToast.show(
+                    "Selecciona un archivo PDF."
+                );
+                return;
+            }
+
+            // Ejecutar creación de factura
+            await this.onCreateForeignInvoice();
+        },
+
+        _getSelectedInvoiceItems: function () {
+            const oTable = this.byId("docMatList");
+            const aSelectedRows = oTable.getSelectedItems();
+
+            return aSelectedRows.map(oItem => {
+                const oRow = oItem.getBindingContext("documents").getObject();
+
+                return {
+                    MaterialDocument: oRow.MaterialDocument,
+                    MaterialDocumentItem: String(oRow.MaterialDocumentItem),
+                    MaterialDocumentYear: String(oRow.MaterialDocumentYear),
+                    PurchaseOrder: oRow.PurchaseOrder,
+                    PurchaseOrderItem: String(oRow.PurchaseOrderItem),
+                    Supplier: oRow.Supplier,
+                    QuantityInEntryUnit: Number(oRow.QuantityInEntryUnit),
+                    GoodsReceiptAmount: Number(oRow.GoodsReceiptAmount),
+                    DocumentCurrency: oRow.DocumentCurrency
+                };
+            });
+        },
+
+        onCreateForeignInvoice: async function () {
+
+            const oInvoiceModel = this.getView().getModel("invoiceExternal");
+            const oForeignInvoiceModel = this.getView().getModel("foreignInvoice");
+
+            let oOperation;
+
+            try {
+                this._oExternalInvoiceDialog.setBusy(true);
+
+                const oInvoice = oInvoiceModel.getData();
+
+                // Obtener entradas de mercancía seleccionadas
+                const aItems = this._getSelectedInvoiceItems();
+
+                if (!aItems.length) {
+                    throw new Error("Selecciona al menos una entrada de mercancía.");
                 }
-            ];
 
-            const aResults = oModel.getProperty("/results") || [];
+                // Validar archivo PDF
+                if (!this._oInvoicePdfFile) {
+                    throw new Error("No se ha seleccionado el PDF de la factura.");
+                }
 
-            oModel.setProperty("/results", [
-                ...aResults,
-                ...aDummyData
-            ]);
+                // Convertir PDF a Base64
+                const sPdfBase64 = await this._convertFileToBase64(
+                    this._oInvoicePdfFile
+                );
+
+                // Construir payload
+                const oPayload = {
+                    tipoDocumento: "I",
+                    numeroFactura: oInvoice.InvoiceNumber,
+                    fechaFactura: oInvoice.InvoiceDate,
+                    subtotal: Number(oInvoice.Subtotal),
+                    total: Number(oInvoice.Total),
+                    metodoPago: oInvoice.PaymentMethod,
+                    moneda: oInvoice.Currency,
+                    AceptarDesviacion: false,
+                    Items: aItems,
+                    Anexo: {
+                        FileName: this._oInvoicePdfFile.name,
+                        MimeType: this._oInvoicePdfFile.type || "application/pdf",
+                        FileBase64: sPdfBase64
+                    }
+                };
+
+                console.log("Payload CreateForeignInvoice:", oPayload);
+
+                // Crear binding de la acción OData
+                oOperation = oForeignInvoiceModel.bindContext(
+                    "/CreateForeignInvoice(...)"
+                );
+
+                // Enviar parámetros
+                Object.entries(oPayload).forEach(([sKey, vValue]) => {
+                    oOperation.setParameter(sKey, vValue);
+                });
+
+
+                // Ejecutar acción
+                await oOperation.invoke();
+
+                // Recuperar respuesta
+                const oResult = await oOperation.getBoundContext().requestObject();
+
+                console.log("Respuesta CreateForeignInvoice:", oResult);
+
+                // Preparar resultados
+                const aResults = [
+                    {
+                        label: "Registro de factura extranjera",
+                        message: `Factura registrada correctamente. ID: ${oResult.SupplierInvoice || "sin ID"}`,
+                        icon: "sap-icon://accounting-document-verification",
+                        success: true
+                    },
+                    {
+                        label: "Documento PDF",
+                        message: `Archivo ${this._oInvoicePdfFile.name} enviado correctamente.`,
+                        icon: "sap-icon://pdf-attachment",
+                        success: true
+                    }
+                ];
+
+                // Limpiar formulario y archivo
+                this._clearExternalInvoice();
+
+                // Liberar estado Busy antes de cerrar
+                this._oExternalInvoiceDialog.setBusy(false);
+
+                // Cerrar fragmento de carga
+                this._oExternalInvoiceDialog.close();
+
+                // Mostrar resultados
+                this._showResultDialog(aResults);
+
+
+            } catch (oError) {
+                console.error("Error al registrar factura:", oError);
+
+                MessageBox.error(
+                    oError.message || "Ocurrió un error al registrar la factura."
+                );
+
+            } finally {
+                oOperation?.destroy();
+                if (this._oExternalInvoiceDialog?.isOpen()) {
+                    this._oExternalInvoiceDialog.setBusy(false);
+                }
+            }
+        },
+
+        _showResultDialog: function (aResults) {
+            const oController = this;
+
+            const oVBox = new sap.m.VBox({
+                items: aResults.map(function (item) {
+                    return new sap.m.VBox({
+                        items: [
+                            new sap.m.ObjectStatus({
+                                text: item.label,
+                                icon: item.icon,
+                                state: item.success ? "Success" : "Error"
+                            }),
+                            new sap.m.Text({
+                                text: item.message
+                            }).addStyleClass("sapUiSmallMarginBottom")
+                        ]
+                    }).addStyleClass("sapUiSmallMarginBottom");
+                })
+            });
+
+            const oDialog = new sap.m.Dialog({
+                title: "Resultados",
+                content: oVBox,
+                beginButton: new sap.m.Button({
+                    text: "Cerrar",
+                    press: function () {
+                        oDialog.close();
+                    }
+                }),
+                afterClose: async function () {
+                    try {
+                        await oController.getReadGoodsReceipt();
+
+                        console.log(
+                            "[_showResultDialog] Tabla recargada al cerrar dialog"
+                        );
+                    } finally {
+                        oDialog.destroy();
+                    }
+                }
+            }).addStyleClass(
+                "sapUiResponsivePadding--content sapUiResponsivePadding--header sapUiResponsivePadding--footer sapUiResponsivePadding--subHeader"
+            );
+
+            oDialog.open();
         },
     });
 });

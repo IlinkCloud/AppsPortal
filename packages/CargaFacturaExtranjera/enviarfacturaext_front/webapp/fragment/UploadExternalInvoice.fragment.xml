@@ -11,7 +11,6 @@
     >
         <content>
             <VBox class="sapUiSmallMargin">
-
                 <!-- Documento PDF -->
                 <Panel
                     headerText="Documento PDF"
@@ -19,7 +18,6 @@
                 >
                     <content>
                         <VBox class="sapUiSmallMargin">
-
                             <unified:FileUploader
                                 id="invoicePdfUploader"
                                 name="invoicePdf"
@@ -48,7 +46,6 @@
                                 enabled="false"
                                 class="sapUiSmallMarginTop"
                             />
-
                         </VBox>
                     </content>
                 </Panel>
@@ -64,71 +61,174 @@
                             editable="true"
                             layout="ResponsiveGridLayout"
                         >
-                            <Label text="Número de Factura"/>
+                            <Label text="Número de Factura" />
                             <Input
                                 value="{invoiceExternal>/InvoiceNumber}"
+                                valueLiveUpdate="true"
+                                liveChange=".onExternalInvoiceFieldChange"
                             />
 
-                            <Label text="Subtotal"/>
+                            <Label text="Subtotal" />
                             <Input
                                 value="{invoiceExternal>/Subtotal}"
                                 type="Number"
+                                valueLiveUpdate="true"
+                                liveChange=".onExternalInvoiceFieldChange"
                             />
 
-                            <Label text="Total"/>
+                            <Label text="Total" />
                             <Input
                                 value="{invoiceExternal>/Total}"
                                 type="Number"
+                                valueLiveUpdate="true"
+                                liveChange=".onExternalInvoiceFieldChange"
                             />
 
-                            <Label text="Fecha Factura"/>
+                            <Label text="Fecha Factura" />
                             <DatePicker
                                 value="{invoiceExternal>/InvoiceDate}"
                                 valueFormat="yyyy-MM-dd"
                                 displayFormat="dd-MM-yyyy"
+                                change=".onExternalInvoiceFieldChange"
                             />
 
-                            <Label text="Método de Pago"/>
+                            <Label text="{i18n>facturas.formaPago}" />
+
                             <Select
-                                selectedKey="{invoiceExternal>/PaymentMethod}"
+                                selectedKey="{invoiceExternal>/PaymentForm}"
+                                forceSelection="false"
+                                change=".onExternalInvoiceFieldChange"
                             >
+                                <!-- Catálogo SAT c_FormaPago -->
                                 <core:Item
-                                    key="transferencia"
-                                    text="Transferencia"
+                                    key="01"
+                                    text="{i18n>facturas.formaPago01}"
                                 />
                                 <core:Item
-                                    key="efectivo"
-                                    text="Efectivo"
+                                    key="02"
+                                    text="{i18n>facturas.formaPago02}"
+                                />
+                                <core:Item
+                                    key="03"
+                                    text="{i18n>facturas.formaPago03}"
+                                />
+                                <core:Item
+                                    key="04"
+                                    text="{i18n>facturas.formaPago04}"
+                                />
+                                <core:Item
+                                    key="05"
+                                    text="{i18n>facturas.formaPago05}"
+                                />
+                                <core:Item
+                                    key="06"
+                                    text="{i18n>facturas.formaPago06}"
+                                />
+                                <core:Item
+                                    key="08"
+                                    text="{i18n>facturas.formaPago08}"
+                                />
+                                <core:Item
+                                    key="12"
+                                    text="{i18n>facturas.formaPago12}"
+                                />
+                                <core:Item
+                                    key="13"
+                                    text="{i18n>facturas.formaPago13}"
+                                />
+                                <core:Item
+                                    key="14"
+                                    text="{i18n>facturas.formaPago14}"
+                                />
+                                <core:Item
+                                    key="15"
+                                    text="{i18n>facturas.formaPago15}"
+                                />
+                                <core:Item
+                                    key="17"
+                                    text="{i18n>facturas.formaPago17}"
+                                />
+                                <core:Item
+                                    key="23"
+                                    text="{i18n>facturas.formaPago23}"
+                                />
+                                <core:Item
+                                    key="24"
+                                    text="{i18n>facturas.formaPago24}"
+                                />
+                                <core:Item
+                                    key="25"
+                                    text="{i18n>facturas.formaPago25}"
+                                />
+                                <core:Item
+                                    key="26"
+                                    text="{i18n>facturas.formaPago26}"
+                                />
+                                <core:Item
+                                    key="27"
+                                    text="{i18n>facturas.formaPago27}"
+                                />
+                                <core:Item
+                                    key="28"
+                                    text="{i18n>facturas.formaPago28}"
+                                />
+                                <core:Item
+                                    key="29"
+                                    text="{i18n>facturas.formaPago29}"
+                                />
+                                <core:Item
+                                    key="30"
+                                    text="{i18n>facturas.formaPago30}"
+                                />
+                                <core:Item
+                                    key="31"
+                                    text="{i18n>facturas.formaPago31}"
+                                />
+                                <core:Item
+                                    key="99"
+                                    text="{i18n>facturas.formaPago99}"
                                 />
                             </Select>
 
-                            <Label text="Moneda"/>
+                            <Label text="Moneda" />
                             <Select
                                 selectedKey="{invoiceExternal>/Currency}"
+                                forceSelection="false"
+                                change=".onExternalInvoiceFieldChange"
                             >
-                                <core:Item
-                                    key="EUR"
-                                    text="EUR"
-                                />
                                 <core:Item
                                     key="MXN"
                                     text="MXN"
                                 />
+                                <core:Item
+                                    key="USD"
+                                    text="USD"
+                                />
+                                <core:Item
+                                    key="EUR"
+                                    text="EUR"
+                                />
                             </Select>
-
                         </form:SimpleForm>
                     </content>
                 </Panel>
-
             </VBox>
         </content>
 
-        <beginButton>
+        <buttons>
+            <Button
+                id="btnUploadExternalInvoice"
+                text="Subir factura"
+                icon="sap-icon://upload"
+                type="Emphasized"
+                press=".onUploadExternalInvoice"
+                enabled="false"
+            />
+
             <Button
                 text="Cerrar"
                 press=".onCerrarDialog"
             />
-        </beginButton>
-
+        </buttons>
     </Dialog>
 </core:FragmentDefinition>

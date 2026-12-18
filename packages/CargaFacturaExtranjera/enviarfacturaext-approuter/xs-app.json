@@ -8,6 +8,13 @@
       "destination": "BACKEND",
       "authenticationType": "xsuaa",
       "csrfProtection": false
+    },
+    {
+      "source": "^/document-ai/(.*)$",
+      "target": "/document-ai/$1",
+      "destination": "BACKEND",
+      "authenticationType": "xsuaa",
+      "csrfProtection": false
     }
   ],
   "whitelistService": {
