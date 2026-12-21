@@ -285,6 +285,8 @@ sap.ui.define([
                     Currency: oResult.Moneda ?? ""
                 });
 
+                this._validateExternalInvoice();
+
                 MessageToast.show("Factura procesada correctamente.");
 
                 // Liberar binding
